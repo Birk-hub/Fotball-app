@@ -1,0 +1,135 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+export default function App() {
+  const [weakness, setWeakness] = useState("");
+  const [plan, setPlan] = useState([]);
+  const [history, setHistory] = useState([]);
+  const [level, setLevel] = useState("Beginner");
+  const [weeklyPlan, setWeeklyPlan] = useState([]);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("trainingHistory");
+    if (saved) setHistory(JSON.parse(saved));
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("trainingHistory", JSON.stringify(history));
+  }, [history]);
+
+  const multiplier = level === "Pro" ? 2 : level === "Intermediate" ? 1.5 : 1;
+
+  const generatePlan = () => {
+    let newPlan = [];
+
+    if (weakness.toLowerCase().includes("touch")) {
+      newPlan.push(`${200 * multiplier} wall passes (first touch)`);
+      newPlan.push("Directional control drills");
+    }
+
+    if (weakness.toLowerCase().includes("shot")) {
+      newPlan.push(`${50 * multiplier} shots after dribble`);
+      newPlan.push(`${30 * multiplier} first-touch finishes`);
+    }
+
+    if (weakness.toLowerCase().includes("speed")) {
+      newPlan.push(`${10 * multiplier}x 20m sprints`);
+      newPlan.push("Explosive starts");
+    }
+
+    if (weakness.toLowerCase().includes("pass")) {
+      newPlan.push(`${150 * multiplier} wall passes`);
+      newPlan.push("One-touch passing");
+    }
+
+    if (weakness.toLowerCase().includes("dribble")) {
+      newPlan.push("Cone dribbling");
+      newPlan.push("1v1 moves");
+    }
+
+    if (weakness.toLowerCase().includes("weak foot")) {
+      newPlan.push(`${100 * multiplier} weak foot passes`);
+      newPlan.push(`${50 * multiplier} weak foot shots`);
+    }
+
+    if (newPlan.length === 0) {
+      newPlan.push("Be specific (touch, shooting, speed, etc.)");
+    }
+
+    setPlan(newPlan);
+    setHistory([...history, { weakness, date: new Date().toLocaleDateString() }]);
+  };
+
+  const generateWeeklyPlan = () => {
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const plan = days.map((day, i) => ({
+      day,
+      task: i === 5 ? "Match / Game" : i === 6 ? "Rest / Recovery" : "Training Session"
+    }));
+    setWeeklyPlan(plan);
+  };
+
+  return (
+    <div className="p-6 grid gap-4 max-w-xl mx-auto">
+      <h1 className="text-2xl font-bold">⚽ Elite Football Training App</h1>
+
+      <Card>
+        <CardContent className="p-4 grid gap-3">
+          <input
+            className="w-full p-2 border rounded"
+            placeholder="Your weakness..."
+            value={weakness}
+            onChange={(e) => setWeakness(e.target.value)}
+          />
+
+          <select
+            className="p-2 border rounded"
+            value={level}
+            onChange={(e) => setLevel(e.target.value)}
+          >
+            <option>Beginner</option>
+            <option>Intermediate</option>
+            <option>Pro</option>
+          </select>
+
+          <Button onClick={generatePlan}>Generate Daily Plan</Button>
+          <Button onClick={generateWeeklyPlan}>Generate Weekly Plan</Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-4">
+          <h2 className="font-semibold">Today's Training:</h2>
+          <ul className="list-disc pl-5">
+            {plan.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-4">
+          <h2 className="font-semibold">Weekly Plan:</h2>
+          <ul>
+            {weeklyPlan.map((d, i) => (
+              <li key={i}>{d.day}: {d.task}</li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-4">
+          <h2 className="font-semibold">Progress:</h2>
+          <ul className="text-sm">
+            {history.map((h, i) => (
+              <li key={i}>{h.date} - {h.weakness}</li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
